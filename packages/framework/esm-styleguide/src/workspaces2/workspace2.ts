@@ -45,6 +45,7 @@ export async function launchWorkspaceGroup2<GroupProps extends Record<string, an
     }
   }
 
+  console.log(">>> launchWorkspaceGroup2");
   workspace2Store.setState((state) => ({
     ...state,
     openedGroup: {
@@ -73,6 +74,7 @@ export async function closeWorkspaceGroup2() {
         return false;
       }
     }
+    console.log(">>> closeWorkspaceGroup2");
     workspace2Store.setState((state) => ({
       ...state,
       openedGroup: null,
@@ -156,6 +158,7 @@ export async function launchWorkspace2<
   if (openedGroup && (openedGroup.groupName !== groupDef.name || !arePropsCompatible(openedGroup.props, groupProps))) {
     const okToCloseWorkspaces = await promptForClosingWorkspaces({ reason: 'CLOSE_WORKSPACE_GROUP', explicit: false });
     if (okToCloseWorkspaces) {
+      console.log(">>> launchWorkspace2 okToCloseWorkspaces");
       workspace2Store.setState({
         ...storeState,
         openedGroup: {
@@ -193,6 +196,7 @@ export async function launchWorkspace2<
       if (openedWorkspace && arePropsCompatible(openedWorkspace.props, workspaceProps)) {
         // restore the window if it is hidden or not the most recently opened one
         if (openedWindow.hidden || openedWindowIndex !== storeState.openedWindows.length - 1) {
+          console.log(">>> launchWorkspace2 ok");
           workspace2Store.setState(workspace2StoreActions.restoreWindow(storeState, windowName));
         }
         return true;
@@ -204,6 +208,7 @@ export async function launchWorkspace2<
           workspaceName,
         });
         if (okToCloseWorkspaces) {
+          console.log(">>> launchWorkspace2 ok2");
           workspace2Store.setState({
             ...storeState,
             openedGroup: {
@@ -236,6 +241,7 @@ export async function launchWorkspace2<
       if (okToCloseWorkspaces) {
         // discard the openedWindows element at openedWindowIndex
         // and create a new one with the requested workspace opened
+        console.log(">>> launchWorkspace2 ok3");
         workspace2Store.setState({
           ...storeState,
           openedGroup: {
@@ -260,6 +266,7 @@ export async function launchWorkspace2<
       }
     }
   } else {
+    console.log(">>> launchWorkspace2 4");
     workspace2Store.setState({
       ...storeState,
       openedGroup: {
@@ -281,6 +288,8 @@ export async function launchWorkspace2<
     return true;
   }
 }
+
+console.log(">>> workspace yo yo yo");
 
 /**
  * When we launch a workspace, we may pass in workspace / windows / group props. If the workspace or
@@ -397,6 +406,7 @@ export function promptForClosingWorkspaces(promptReason: PromptReason): Promise<
 
 const workspace2StoreActions = {
   setWindowMaximized(state: WorkspaceStoreState2, windowName: string, maximized: boolean) {
+    console.log(">>> workspace2store maximize");
     const openedWindowIndex = state.openedWindows.findIndex((a) => a.windowName === windowName);
     const openedWindows = [...state.openedWindows];
     const currentWindow = { ...openedWindows[openedWindowIndex], maximized };
@@ -409,6 +419,7 @@ const workspace2StoreActions = {
     };
   },
   hideWindow(state: WorkspaceStoreState2, windowName: string) {
+    console.log(">>> workspace2store hide");
     const openedWindowIndex = state.openedWindows.findIndex((a) => a.windowName === windowName);
     const openedWindows = [...state.openedWindows];
     const currentWindow = { ...openedWindows[openedWindowIndex], hidden: true };
@@ -421,6 +432,7 @@ const workspace2StoreActions = {
     };
   },
   restoreWindow(state: WorkspaceStoreState2, windowName: string) {
+    console.log(">>> workspace2store restore");
     const openedWindowIndex = state.openedWindows.findIndex((a) => a.windowName === windowName);
     const currentWindow = { ...state.openedWindows[openedWindowIndex], hidden: false };
     const openedWindows = [...state.openedWindows.filter((_, i) => i !== openedWindowIndex), currentWindow];
@@ -430,6 +442,7 @@ const workspace2StoreActions = {
     };
   },
   closeWorkspace(state, workspaceName: string) {
+    console.log(">>> workspace2store closeWorkspace");
     const openedWindowIndex = getOpenedWindowIndexByWorkspace(workspaceName);
     if (openedWindowIndex < 0) {
       return state; // no-op if the window does not exist
@@ -460,6 +473,7 @@ const workspace2StoreActions = {
     childWorkspaceName: string,
     childWorkspaceProps: Record<string, any>,
   ) {
+    console.log(">>> workspace2store openChildWorkspace");
     const childWorkspaceDef = state.registeredWorkspacesByName[childWorkspaceName];
     if (!childWorkspaceDef) {
       throw new Error(`No workspace named "${childWorkspaceName}" registered`);
@@ -504,6 +518,7 @@ const workspace2StoreActions = {
     };
   },
   setHasUnsavedChanges(state: WorkspaceStoreState2, workspaceName: string, hasUnsavedChanges: boolean) {
+    console.log(">>> workspace2store setHasUnsavedChanges");
     const openedWindowIndex = getOpenedWindowIndexByWorkspace(workspaceName);
     if (openedWindowIndex < 0) {
       return state; // no-op if the window does not exist
@@ -530,6 +545,7 @@ const workspace2StoreActions = {
     };
   },
   setWorkspaceTitle(state: WorkspaceStoreState2, workspaceName: string, title: string | null) {
+    console.log(">>> workspace2store setWorkspaceTitle");
     const newWorkspaceTitleByWorkspaceName = { ...state.workspaceTitleByWorkspaceName };
 
     if (title === null) {
@@ -552,7 +568,7 @@ export function useWorkspace2Store() {
 function newOpenedWorkspace(workspaceName: string, workspaceProps: Record<string, any> | null): OpenedWorkspace {
   return {
     workspaceName,
-    props: workspaceProps,
+    props: workspaceProps ?? {},
     hasUnsavedChanges: false,
     uuid: uuidV4(),
   };

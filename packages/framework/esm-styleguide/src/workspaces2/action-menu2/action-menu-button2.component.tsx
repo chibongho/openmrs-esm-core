@@ -88,6 +88,7 @@ export const ActionMenuButton2: React.FC<ActionMenuButtonProps2> = ({
       }
     } else {
       const shouldLaunch = await (onBeforeWorkspaceLaunch?.() ?? true);
+      console.log(">>> launching icon");
       if (shouldLaunch) {
         const { workspaceName, workspaceProps, windowProps } = workspaceToLaunch;
         launchWorkspace2(workspaceName, workspaceProps, windowProps);

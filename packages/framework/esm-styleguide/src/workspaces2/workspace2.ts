@@ -61,15 +61,18 @@ export async function launchWorkspaceGroup2<GroupProps extends Record<string, an
 /**
  * Closes the workspace group that is currently opened. Note that only one workspace group
  * may be opened at any given time
+ * @param discardUnsavedChanges If true, then the workspace group is forced closed, with no prompt
+ * for confirmation for unsaved changes in any opened workspace. This should be used sparingly 
+ * for clean-up purpose, ex: when exiting an app. 
  * @returns a Promise that resolves to true if there is no opened group to begin with or we successfully closed
  * the opened group; false otherwise.
  */
-export async function closeWorkspaceGroup2() {
+export async function closeWorkspaceGroup2(discardUnsavedChanges?: boolean) {
   const state = workspace2Store.getState();
   const { openedGroup, openedWindows } = state;
   if (openedGroup) {
     if (openedWindows.length > 0) {
-      const okToCloseWorkspaces = await promptForClosingWorkspaces({ reason: 'CLOSE_WORKSPACE_GROUP', explicit: true });
+      const okToCloseWorkspaces = discardUnsavedChanges || await promptForClosingWorkspaces({ reason: 'CLOSE_WORKSPACE_GROUP', explicit: true });
       if (!okToCloseWorkspaces) {
         return false;
       }
@@ -388,6 +391,8 @@ export function promptForClosingWorkspaces(promptReason: PromptReason): Promise<
   }
 
   return new Promise((resolve) => {
+    console.log(">>> prompt", promptReason.reason);
+    debugger;
     const dispose = showModal('workspace2-close-prompt', {
       onConfirm: () => {
         dispose();

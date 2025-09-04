@@ -33,7 +33,7 @@ $extraWideWorkspaceWidth: 48.25rem;
     top: 0;
     bottom: 0;
     inset-inline-end: $actionPanelOffset;
-    z-index: 8000;
+    z-index: 100;
 
     transition: width 0.5s ease-in-out;
 
@@ -53,8 +53,13 @@ $extraWideWorkspaceWidth: 48.25rem;
     flex-direction: column;
     height: 100%;
     width: var(--workspaceWidth);
-    border-inline-start: 1px solid $text-03;;
-    animation: slideFromRight 0.5s ease-in-out;
+    border-inline-start: 1px solid $text-03;
+
+    // only root workspace should have sliding animations. Child workspaces should not.
+    &.isRootWorkspace {
+      animation: slideFromRight 0.5s ease-in-out;
+    }
+
     transition:
       width 0.5s ease-in-out,
       transform 0.5s ease-in-out;
@@ -236,9 +241,9 @@ $extraWideWorkspaceWidth: 48.25rem;
   }
 
   // The parcel makes a div, between the workspace container and the workspace itself
-  .workspaceContent > div {
-    height: 100%;
-  }
+  // .workspaceContent > div {
+  //   height: 100%;
+  // }
 
   .overlay {
     background-color: $ui-02;
